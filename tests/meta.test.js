@@ -34,3 +34,14 @@ test('README has the sections every tool needs', () => {
     assert.ok(readme.toLowerCase().includes(h.toLowerCase()), 'README section: ' + h);
   }
 });
+
+test('no two source files define the same top-level function (Apps Script shares one namespace)', () => {
+  const seen = {};
+  for (const f of pkg.hwf.bundle) {
+    const src = fs.readFileSync(path.join(root, 'src', f), 'utf8');
+    for (const m of src.matchAll(/^function (\w+)/gm)) {
+      assert.ok(!seen[m[1]], 'function ' + m[1] + ' is defined in both ' + seen[m[1]] + ' and ' + f);
+      seen[m[1]] = f;
+    }
+  }
+});
